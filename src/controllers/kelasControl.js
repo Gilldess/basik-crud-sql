@@ -3,13 +3,18 @@ const { Op } = require("sequelize");
 
 const createKelas = async (req, res) =>{
     try {
-        const { judul_kls, url_gambar, deskripsi, harga, id_mentor, id_kategori }=req.body;
+        const { judul_kls, deskripsi, harga, id_mentor, id_kategori }=req.body;
+        if (!req.file) {
+            return res.status(400).json({
+                message: "Gambar harus diisi"
+            })
+        }
         if (!judul_kls || !harga) {
             return res.status(400).json({
                 message: "Semua field harus diisi"
             })
         }
-        const result = await Product.create({judul_kls, url_gambar, deskripsi, harga, id_mentor, id_kategori});
+        const result = await Product.create({judul_kls, url_gambar: req.file.filename, deskripsi, harga, id_mentor, id_kategori});
         res.status(201).json({
             message: "Data berhasil ditambahkan",
             data: result
@@ -53,8 +58,8 @@ const getKelasById = async (req, res) => {
             return res.status(404).json({
                 message: "Kelas tidak ditemukan"
             })
-            res.status(200).json({data: data});
         }
+        res.status(200).json({data: data});
     } catch (error) {
         console.error(error.message);
         res.status(500).json({
@@ -67,7 +72,12 @@ const getKelasById = async (req, res) => {
 const updateKelas =async (req, res) =>{
     try {
         const {id} = req.params;
-        const [updated] = await Product.update(req.body, {
+
+        let uploadData = {...req.body};
+        if (req.file) {
+            uploadData.url_gambar = req.file.filename;
+        }
+        const [updated] = await Product.update(uploadData, {
             where: {
                 id_kelas: id
             }

@@ -1,4 +1,5 @@
 const express = require("express");
+const path = require("path");
 require("dotenv").config();
 const db = require("./config/db");
 const mentorRouter = require('./routers/mentorRouters');
@@ -6,9 +7,10 @@ const kelasRouter = require('./routers/kelasRouters');
 const authRouter = require('./routers/authRouter');
 
 const app = express();
+app.use('/uploads', express.static(path.join(__dirname, 'public/uploads')));
 app.use(express.json());
 
-db.sync({ alter: true })
+db.sync()
   .then(() => console.log("Database & Tables Synced!"))
   .catch(err => console.log("Sync Error: ", err))
 

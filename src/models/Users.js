@@ -12,7 +12,12 @@ const Users = db.define("Users",{
     email: { type: DataTypes.STRING, allowNull: false, unique: true },
     password: { type: DataTypes.STRING, allowNull: false },
     verification_token: { type: DataTypes.STRING },
-    is_verified: { type: DataTypes.BOOLEAN, defaultValue: false }
+    is_verified: { type: DataTypes.BOOLEAN, defaultValue: false },
+    role: {
+        type: DataTypes.ENUM('user', 'mentor', 'admin'),
+        defaultValue: 'user',
+        allowNull: false
+    }
 }, {
     tableName: 'users',
     timestamps: false
